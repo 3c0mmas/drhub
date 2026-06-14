@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Денис Кузьменко — Хирург, Колопроктолог, Эндоскопист</title>
+  <meta name="description" content="Хирург I категории, Колопроктолог I категории, Эндоскопист." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Manrope', sans-serif; background: #fff; color: #0f1923; overflow-x: hidden; }
+
+    #particle-canvas { position: fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:0; }
+    #orb-canvas { position: fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:0; }
+
+    /* ── LANG SWITCHER (inside nav) ── */
+    .lang-bar {
+      display: flex; align-items: center; gap: 4px;
+      background: rgba(59,201,255,0.06);
+      border: 1px solid rgba(59,201,255,0.18);
+      border-radius: 50px;
+      padding: 3px;
+    }
+    .lang-btn {
+      display: flex; align-items: center; gap: 4px;
+      padding: 5px 10px;
+      border-radius: 50px;
+      border: none;
+      background: transparent;
+      font-family: 'Manrope', sans-serif;
+      font-size: 12px; font-weight: 700;
+      color: #4a5568;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+      white-space: nowrap;
+    }
+    .lang-btn .flag { font-size: 14px; line-height: 1; }
+    .lang-btn:hover { color: #3BC9FF; }
+    .lang-btn.active {
+      background: linear-gradient(135deg,#3BC9FF,#7B61FF);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(123,97,255,0.25);
+    }
+
+    /* ── NAV ── */
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 48px;
+      position: sticky; top: 0; z-index: 200;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(59,201,255,0.1);
+    }
+    .nav-logo { font-size: 15px; font-weight: 700; letter-spacing: -0.3px; }
+    .nav-logo span { background: linear-gradient(135deg,#3BC9FF,#7B61FF); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .nav-links { display: flex; gap: 28px; }
+    .nav-links a { font-size:13px; color:#4a5568; text-decoration:none; font-weight:500; transition:color 0.2s; position:relative; }
+    .nav-links a::after { content:''; position:absolute; bottom:-2px; left:0; width:0; height:1.5px; background:linear-gradient(90deg,#3BC9FF,#7B61FF); transition:width 0.25s; }
+    .nav-links a:hover { color:#3BC9FF; }
+    .nav-links a:hover::after { width:100%; }
+    .nav-cta { display: none; }
+
+    /* hamburger */
+    .nav-hamburger { display:none; flex-direction:column; gap:5px; cursor:pointer; background:none; border:none; padding:4px; }
+    .nav-hamburger span { display:block; width:22px; height:2px; background:#0f1923; border-radius:2px; transition:transform 0.3s,opacity 0.3s; }
+    .nav-hamburger.open span:nth-child(1) { transform:translateY(7px) rotate(45deg); }
+    .nav-hamburger.open span:nth-child(2) { opacity:0; }
+    .nav-hamburger.open span:nth-child(3) { transform:translateY(-7px) rotate(-45deg); }
+
+    .nav-drawer {
+      display:none; position:fixed; top:57px; left:0; right:0;
+      background:rgba(255,255,255,0.97); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
+      border-bottom:1px solid rgba(59,201,255,0.12);
+      padding:20px 24px 24px; z-index:199;
+      flex-direction:column;
+      transform:translateY(-8px); opacity:0; pointer-events:none;
+      transition:transform 0.25s ease,opacity 0.25s ease;
+    }
+    .nav-drawer.open { transform:translateY(0); opacity:1; pointer-events:all; }
+    .nav-drawer a { display:block; font-size:15px; font-weight:600; color:#0f1923; text-decoration:none; padding:12px 0; border-bottom:1px solid rgba(59,201,255,0.1); transition:color 0.2s; }
+    .nav-drawer a:last-of-type { border-bottom:none; }
+    .nav-drawer a:hover { color:#3BC9FF; }
+    .nav-drawer .drawer-cta { margin-top:16px; background:linear-gradient(135deg,#3BC9FF,#7B61FF); color:#fff; border:none; padding:13px; border-radius:50px; font-size:14px; font-weight:700; cursor:pointer; font-family:'Manrope',sans-serif; width:100%; }
+
+    /* ── HERO ── */
+    .hero { position:relative; min-height:92vh; display:flex; align-items:center; overflow:hidden; z-index:1; }
+    .hero-bg-img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center top; }
+    .hero-overlay { position:absolute; inset:0; background:linear-gradient(95deg,rgba(255,255,255,0.97) 0%,rgba(255,255,255,0.9) 35%,rgba(255,255,255,0.45) 55%,transparent 68%); }
+    .hero-dots { position:absolute; top:0; left:0; width:60%; height:100%; background-image:radial-gradient(circle,rgba(59,201,255,0.07) 1px,transparent 1px); background-size:32px 32px; pointer-events:none; }
+    .hero-content { position:relative; z-index:2; padding:60px 48px; max-width:580px; }
+    .hero-badge { display:inline-flex; align-items:center; gap:8px; background:rgba(59,201,255,0.1); border:1px solid rgba(59,201,255,0.3); border-radius:50px; padding:6px 14px; font-size:12px; color:#2a9fd4; font-weight:600; margin-bottom:24px; letter-spacing:0.3px; }
+    .hero-badge-dot { width:6px; height:6px; border-radius:50%; background:#3BC9FF; animation:pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.5;transform:scale(1.4);} }
+    .hero h1 { font-size:52px; font-weight:800; line-height:1.1; letter-spacing:-2px; color:#0f1923; margin-bottom:8px; }
+    .hero h1 .grad { background:linear-gradient(135deg,#3BC9FF 0%,#7B61FF 60%,#C084FC 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .hero-creds { font-size:13px; color:#7B61FF; font-weight:600; margin-bottom:20px; }
+    .hero-tagline { font-size:28px; font-weight:700; color:#0f1923; letter-spacing:-0.8px; margin-bottom:14px; line-height:1.25; }
+    .hero-desc { font-size:15px; color:#4a5568; line-height:1.75; margin-bottom:32px; max-width:440px; }
+    .hero-btns { display:flex; gap:12px; align-items:center; margin-bottom:36px; }
+    .btn-primary { background:linear-gradient(135deg,#3BC9FF,#7B61FF); color:#fff; border:none; padding:14px 28px; border-radius:50px; font-size:14px; font-weight:700; cursor:pointer; font-family:'Manrope',sans-serif; transition:transform 0.2s,box-shadow 0.2s; }
+    .btn-primary:hover { transform:translateY(-2px); box-shadow:0 10px 28px rgba(123,97,255,0.35); }
+    .btn-secondary { background:transparent; color:#3BC9FF; border:1.5px solid rgba(59,201,255,0.45); padding:13px 24px; border-radius:50px; font-size:14px; font-weight:600; cursor:pointer; font-family:'Manrope',sans-serif; transition:all 0.2s; }
+    .btn-secondary:hover { background:rgba(59,201,255,0.08); }
+    .hero-pills { display:flex; flex-direction:column; gap:10px; }
+    .hero-pill { display:flex; align-items:center; gap:10px; font-size:13px; color:#4a5568; }
+    .hero-pill-icon { width:30px; height:30px; border-radius:50%; background:linear-gradient(135deg,rgba(59,201,255,0.15),rgba(123,97,255,0.15)); display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0; }
+
+    /* ── UNIFIED CONTENT WIDTH ── */
+    .section { padding:80px 48px; position:relative; z-index:1; max-width:1280px; margin:0 auto; width:100%; }
+    /* wrapper so bg colours still span full width */
+    .section-full { padding:80px 0; position:relative; z-index:1; }
+    .section-full > .section { padding-left:48px; padding-right:48px; padding-top:0; padding-bottom:0; }
+
+    /* ── SECTIONS ── */
+    .section { padding:80px 48px; position:relative; z-index:1; }
+    .section-tag { font-size:11px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:#3BC9FF; margin-bottom:10px; }
+    .section-title { font-size:36px; font-weight:800; letter-spacing:-1px; color:#0f1923; margin-bottom:12px; }
+    .section-sub { font-size:15px; color:#4a5568; line-height:1.7; max-width:560px; margin-bottom:48px; }
+
+    /* ── APPROACH ── */
+    .approach-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+    .approach-card { background:rgba(255,255,255,0.88); backdrop-filter:blur(8px); border:1px solid rgba(59,201,255,0.15); border-radius:20px; padding:28px 24px; transition:transform 0.25s cubic-bezier(0.34,1.56,0.64,1),box-shadow 0.25s,border-color 0.25s; cursor:default; position:relative; overflow:hidden; }
+    .approach-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; background:linear-gradient(90deg,#3BC9FF,#7B61FF,#C084FC); opacity:0; transition:opacity 0.25s; }
+    .approach-card:hover { transform:translateY(-6px) scale(1.02); box-shadow:0 0 0 1px rgba(59,201,255,0.3),0 16px 40px rgba(59,201,255,0.18); border-color:rgba(59,201,255,0.35); }
+    .approach-card:hover::before { opacity:1; }
+    .ac-icon { font-size:32px; margin-bottom:14px; }
+    .ac-title { font-size:15px; font-weight:700; color:#0f1923; margin-bottom:8px; }
+    .ac-desc { font-size:13px; color:#4a5568; line-height:1.6; }
+
+    /* ── SERVICES ── */
+    .services-bg { background:linear-gradient(180deg,#f8faff 0%,#fff 100%); }
+    .services-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:24px; }
+    .service-card { height:240px; border-radius:20px; overflow:hidden; display:flex; flex-direction:row; background:#fff; position:relative; border:1px solid rgba(59,201,255,0.1); box-shadow:0 2px 12px rgba(59,201,255,0.04); transition:box-shadow 0.35s ease,border-color 0.35s ease,transform 0.3s cubic-bezier(0.34,1.56,0.64,1); cursor:pointer; }
+    .service-card:hover { transform:translateY(-5px); border-color:rgba(59,201,255,0.35); box-shadow:0 0 0 1px rgba(59,201,255,0.22),0 8px 32px rgba(59,201,255,0.16),0 0 48px rgba(123,97,255,0.07); }
+    .svc-text { flex:0 0 220px; padding:28px 22px; display:flex; flex-direction:column; justify-content:center; background:#fff; z-index:2; position:relative; }
+    .svc-tag { font-size:10px; font-weight:700; letter-spacing:1.8px; text-transform:uppercase; color:#3BC9FF; margin-bottom:8px; }
+    .svc-title { font-size:17px; font-weight:800; color:#0f1923; margin-bottom:14px; letter-spacing:-0.3px; line-height:1.2; }
+    .svc-items { list-style:none; }
+    .svc-items li { font-size:12px; color:#4a5568; padding:3px 0; display:flex; align-items:center; gap:7px; line-height:1.4; }
+    .svc-items li::before { content:''; width:4px; height:4px; border-radius:50%; background:#3BC9FF; flex-shrink:0; }
+    .svc-img-wrap { flex:1; overflow:hidden; position:relative; }
+    .svc-img { width:100%; height:100%; object-fit:cover; object-position:right center; display:block; transform-origin:right center; transform:scale(1); transition:transform 0.6s cubic-bezier(0.25,0.46,0.45,0.94); }
+    .service-card:hover .svc-img { transform:scale(1.08); }
+    .svc-img-wrap::before { content:''; position:absolute; top:0; left:0; bottom:0; width:32px; background:linear-gradient(to right,#fff,transparent); z-index:1; pointer-events:none; }
+
+    /* ── ADVANTAGES ── */
+    .adv-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+    .adv-card { background:rgba(255,255,255,0.88); backdrop-filter:blur(8px); border:1px solid rgba(59,201,255,0.12); border-radius:20px; padding:28px 22px; transition:transform 0.25s cubic-bezier(0.34,1.56,0.64,1),box-shadow 0.25s,background 0.25s; cursor:default; }
+    .adv-card:hover { transform:translateY(-6px) scale(1.03); box-shadow:0 0 0 1.5px rgba(59,201,255,0.3),0 14px 36px rgba(123,97,255,0.12),0 0 40px rgba(59,201,255,0.08); background:linear-gradient(135deg,rgba(59,201,255,0.07) 0%,rgba(123,97,255,0.07) 100%); }
+    .adv-icon-wrap { width:50px; height:50px; border-radius:14px; background:linear-gradient(135deg,#3BC9FF,#7B61FF); display:flex; align-items:center; justify-content:center; margin-bottom:16px; font-size:22px; transition:transform 0.25s; }
+    .adv-card:hover .adv-icon-wrap { transform:rotate(-5deg) scale(1.1); }
+    .adv-title { font-size:15px; font-weight:700; color:#0f1923; margin-bottom:6px; }
+    .adv-desc { font-size:12px; color:#4a5568; line-height:1.55; }
+
+    /* ── STEPS ── */
+    .steps-bg { background:rgba(248,250,255,0.75); }
+    .steps-row { display:flex; align-items:flex-start; gap:0; position:relative; }
+    .steps-row::after { content:''; position:absolute; top:30px; left:80px; right:80px; height:1px; background:linear-gradient(90deg,#3BC9FF,#7B61FF,#C084FC); opacity:0.25; z-index:0; }
+    .step { flex:1; text-align:center; position:relative; z-index:1; padding:0 16px; transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1); }
+    .step:hover { transform:scale(1.08); }
+    .step-num { width:60px; height:60px; border-radius:50%; background:linear-gradient(135deg,#3BC9FF,#7B61FF); color:#fff; font-size:22px; font-weight:800; display:flex; align-items:center; justify-content:center; margin:0 auto 16px; box-shadow:0 4px 18px rgba(123,97,255,0.28); transition:box-shadow 0.3s,transform 0.3s; }
+    .step:hover .step-num { box-shadow:0 8px 28px rgba(123,97,255,0.5); transform:scale(1.1); }
+    .step-title { font-size:14px; font-weight:700; color:#0f1923; margin-bottom:6px; }
+    .step-desc { font-size:12px; color:#4a5568; line-height:1.55; }
+
+    /* ── REVIEWS ── */
+    .reviews-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+    .review-card { background:rgba(255,255,255,0.9); backdrop-filter:blur(8px); border:1px solid rgba(59,201,255,0.12); border-radius:20px; padding:24px; position:relative; transition:transform 0.25s,box-shadow 0.25s; }
+    .review-card:hover { transform:translateY(-4px); box-shadow:0 0 0 1px rgba(59,201,255,0.22),0 12px 32px rgba(59,201,255,0.12); }
+    .review-card::before { content:'"'; position:absolute; top:14px; right:18px; font-size:64px; color:rgba(59,201,255,0.1); font-family:Georgia,serif; line-height:1; }
+    .review-stars { display:flex; gap:2px; margin-bottom:10px; }
+    .star { color:#FFB800; font-size:14px; }
+    .review-text { font-size:13px; color:#2d3748; line-height:1.65; margin-bottom:14px; }
+    .review-author { display:flex; align-items:center; gap:10px; }
+    .review-avatar { width:36px; height:36px; border-radius:50%; background:linear-gradient(135deg,#3BC9FF,#7B61FF); display:flex; align-items:center; justify-content:center; color:#fff; font-size:12px; font-weight:700; flex-shrink:0; }
+    .review-name { font-size:13px; font-weight:700; color:#0f1923; }
+    .review-date { font-size:11px; color:#888; }
+
+    /* ── FORM ── */
+    .form-section { background:linear-gradient(135deg,rgba(59,201,255,0.05) 0%,rgba(192,132,252,0.05) 100%); }
+    .form-wrap { max-width:600px; margin:0 auto; }
+    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px; }
+    .form-field { display:flex; flex-direction:column; gap:6px; }
+    .form-field.full { grid-column:1/-1; }
+    .form-label { font-size:12px; font-weight:600; color:#4a5568; }
+    .form-input { padding:12px 16px; border:1.5px solid rgba(59,201,255,0.2); border-radius:12px; font-size:14px; font-family:'Manrope',sans-serif; color:#0f1923; background:#fff; outline:none; transition:border-color 0.2s; width:100%; }
+    .form-input:focus { border-color:#3BC9FF; }
+    .form-btn { width:100%; padding:16px; background:linear-gradient(135deg,#3BC9FF,#7B61FF); color:#fff; border:none; border-radius:50px; font-size:15px; font-weight:700; cursor:pointer; font-family:'Manrope',sans-serif; margin-top:8px; transition:transform 0.2s,box-shadow 0.2s; }
+    .form-btn:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(123,97,255,0.3); }
+
+    /* ── LOCATION ── */
+    .location-grid { display:grid; grid-template-columns:1fr 1fr; gap:32px; align-items:start; }
+    .location-left { display:flex; flex-direction:column; gap:20px; }
+    .location-address-card { background:#fff; border:1px solid rgba(59,201,255,0.15); border-radius:20px; padding:28px; display:flex; flex-direction:column; gap:16px; }
+    .location-address-row { display:flex; align-items:flex-start; gap:14px; }
+    .loc-icon { width:40px; height:40px; border-radius:12px; background:linear-gradient(135deg,#3BC9FF,#7B61FF); display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+    .loc-label { font-size:11px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:#3BC9FF; margin-bottom:4px; }
+    .loc-value { font-size:14px; font-weight:600; color:#0f1923; line-height:1.5; }
+    .location-services-tags { display:flex; flex-wrap:wrap; gap:8px; margin-top:4px; }
+    .loc-tag { background:rgba(59,201,255,0.08); border:1px solid rgba(59,201,255,0.2); border-radius:50px; padding:5px 12px; font-size:11px; font-weight:600; color:#2a9fd4; }
+    .location-photos { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .location-photo { border-radius:16px; overflow:hidden; height:180px; }
+    .location-photo img { width:100%; height:100%; object-fit:cover; display:block; transition:transform 0.5s ease; }
+    .location-photo:hover img { transform:scale(1.05); }
+    .location-map { border-radius:20px; overflow:hidden; border:1px solid rgba(59,201,255,0.15); height:100%; min-height:400px; }
+    .location-map iframe { width:100%; height:100%; border:none; display:block; min-height:400px; }
+    @media (max-width:1024px) {
+      .location-grid { grid-template-columns:1fr; }
+      .location-map { min-height:320px; }
+      .location-map iframe { min-height:320px; }
+    }
+    .faq-list { max-width:680px; margin:0 auto; display:flex; flex-direction:column; gap:12px; }
+    .faq-item { background:rgba(255,255,255,0.9); backdrop-filter:blur(8px); border:1px solid rgba(59,201,255,0.15); border-radius:14px; overflow:hidden; }
+    .faq-q { padding:18px 20px; font-size:15px; font-weight:600; color:#0f1923; cursor:pointer; display:flex; justify-content:space-between; align-items:center; user-select:none; }
+    .faq-q-icon { font-size:20px; color:#3BC9FF; transition:transform 0.25s; font-weight:300; }
+    .faq-item.open .faq-q-icon { transform:rotate(45deg); }
+    .faq-a { font-size:14px; color:#4a5568; line-height:1.65; max-height:0; overflow:hidden; transition:max-height 0.35s ease,padding 0.25s; }
+    .faq-item.open .faq-a { max-height:120px; padding:0 20px 16px; }
+
+    /* ── FOOTER ── */
+    .footer { background:#0c1420; color:#fff; padding:48px; position:relative; z-index:1; }
+    .footer-inner { display:grid; grid-template-columns:1fr auto; gap:40px; align-items:start; margin-bottom:32px; }
+    .footer-logo { font-size:18px; font-weight:800; margin-bottom:8px; letter-spacing:-0.5px; }
+    .footer-logo span { background:linear-gradient(135deg,#3BC9FF,#7B61FF); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .footer-creds { font-size:13px; color:rgba(255,255,255,0.45); line-height:1.9; margin-bottom:20px; }
+    .footer-contacts { display:flex; gap:10px; }
+    .footer-contact-btn { padding:10px 18px; border-radius:50px; font-size:13px; font-weight:600; cursor:pointer; font-family:'Manrope',sans-serif; border:none; transition:transform 0.2s,opacity 0.2s; }
+    .footer-contact-btn:hover { transform:translateY(-1px); opacity:0.9; }
+    .fcb-wa { background:#25D366; color:#fff; }
+    .fcb-tg { background:#229ED9; color:#fff; }
+    .footer-cta-side { text-align:right; }
+    .footer-cta-side p { font-size:13px; color:rgba(255,255,255,0.4); margin-bottom:14px; }
+    .footer-cta-btn { background:linear-gradient(135deg,#3BC9FF,#7B61FF); color:#fff; border:none; padding:14px 28px; border-radius:50px; font-size:14px; font-weight:700; cursor:pointer; font-family:'Manrope',sans-serif; transition:transform 0.2s,box-shadow 0.2s; }
+    .footer-cta-btn:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(123,97,255,0.4); }
+    .footer-copy { border-top:1px solid rgba(255,255,255,0.07); padding-top:20px; font-size:12px; color:rgba(255,255,255,0.25); text-align:center; }
+
+    /* ── POPUP ── */
+    .popup-overlay { position:fixed; inset:0; background:rgba(8,14,30,0.72); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); z-index:9999; display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity 0.3s; }
+    .popup-overlay.active { opacity:1; pointer-events:all; }
+    .popup-box { background:#fff; border-radius:24px; padding:40px; width:100%; max-width:480px; position:relative; transform:translateY(24px) scale(0.96); opacity:0; transition:transform 0.35s cubic-bezier(0.34,1.56,0.64,1),opacity 0.3s; }
+    .popup-overlay.active .popup-box { transform:translateY(0) scale(1); opacity:1; }
+    .popup-close { position:absolute; top:16px; right:18px; font-size:22px; cursor:pointer; color:#888; background:none; border:none; font-family:'Manrope',sans-serif; transition:color 0.2s; }
+    .popup-close:hover { color:#0f1923; }
+    .popup-tag { font-size:11px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:#3BC9FF; margin-bottom:8px; }
+    .popup-title { font-size:24px; font-weight:800; color:#0f1923; letter-spacing:-0.5px; margin-bottom:4px; }
+    .popup-sub { font-size:14px; color:#4a5568; margin-bottom:24px; }
+    .popup-form-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+    .popup-field { display:flex; flex-direction:column; gap:5px; }
+    .popup-field.full { grid-column:1/-1; }
+    .popup-label { font-size:11px; font-weight:600; color:#4a5568; }
+    .popup-input { padding:11px 14px; border:1.5px solid rgba(59,201,255,0.2); border-radius:10px; font-size:13px; font-family:'Manrope',sans-serif; color:#0f1923; background:#fff; outline:none; transition:border-color 0.2s; width:100%; }
+    .popup-input:focus { border-color:#3BC9FF; }
+    .popup-btn { width:100%; padding:14px; background:linear-gradient(135deg,#3BC9FF,#7B61FF); color:#fff; border:none; border-radius:50px; font-size:14px; font-weight:700; cursor:pointer; font-family:'Manrope',sans-serif; margin-top:6px; transition:transform 0.2s,box-shadow 0.2s; }
+    .popup-btn:hover { transform:translateY(-1px); box-shadow:0 8px 22px rgba(123,97,255,0.3); }
+    .popup-success { display:none; text-align:center; padding:20px 0; }
+    .popup-success-icon { font-size:52px; margin-bottom:12px; }
+    .popup-success-title { font-size:20px; font-weight:800; color:#0f1923; margin-bottom:6px; }
+    .popup-success-sub { font-size:14px; color:#4a5568; }
+
+    /* ── REVEAL ── */
+    .reveal { opacity:0; transform:translateY(28px); transition:opacity 0.6s ease,transform 0.6s ease; }
+    .reveal.visible { opacity:1; transform:translateY(0); }
+    .reveal-delay-1{transition-delay:0.1s;}.reveal-delay-2{transition-delay:0.2s;}.reveal-delay-3{transition-delay:0.3s;}.reveal-delay-4{transition-delay:0.4s;}.reveal-delay-5{transition-delay:0.5s;}.reveal-delay-6{transition-delay:0.6s;}
+
+    /* ── TABLET ≤1024px ── */
+    @media (max-width:1024px) {
+      .nav { padding:14px 28px; }
+      .nav-links { gap:18px; }
+      .hero-content { padding:48px 28px; max-width:520px; }
+      .hero h1 { font-size:42px; }
+      .hero-tagline { font-size:22px; }
+      .section { padding:64px 28px; }
+      .approach-grid { grid-template-columns:repeat(2,1fr); gap:16px; }
+      .services-grid { grid-template-columns:1fr; }
+      .adv-grid { grid-template-columns:repeat(2,1fr); }
+      .steps-row { flex-wrap:wrap; justify-content:center; gap:32px; }
+      .steps-row::after { display:none; }
+      .step { flex:0 0 calc(50% - 16px); min-width:160px; }
+      .reviews-grid { grid-template-columns:repeat(2,1fr); }
+      .footer-inner { grid-template-columns:1fr; text-align:center; }
+      .footer-cta-side { text-align:center; }
+      .footer-contacts { justify-content:center; }
+    }
+
+    /* ── MOBILE ≤768px ── */
+    @media (max-width:768px) {
+      .nav { padding:14px 20px; }
+      .nav-links { display:none; }
+      .nav-hamburger { display:flex; }
+      .nav-drawer { display:flex; }
+      .lang-btn { padding:4px 8px; font-size:11px; }
+      .hero { min-height:100svh; align-items:flex-end; padding-bottom:40px; }
+      .hero-overlay { background:linear-gradient(to top,rgba(255,255,255,0.98) 0%,rgba(255,255,255,0.92) 45%,rgba(255,255,255,0.3) 75%,transparent 100%); }
+      .hero-dots { width:100%; }
+      .hero-content { padding:32px 20px 0; max-width:100%; }
+      .hero h1 { font-size:36px; letter-spacing:-1.5px; }
+      .hero-tagline { font-size:20px; }
+      .hero-desc { font-size:14px; }
+      .hero-btns { flex-direction:column; align-items:stretch; }
+      .btn-primary,.btn-secondary { text-align:center; }
+      .section { padding:52px 20px; }
+      .section-title { font-size:26px; }
+      .approach-grid { grid-template-columns:1fr; }
+      .services-grid { grid-template-columns:1fr; }
+      .service-card { width:100%; height:200px; flex-direction:row; }
+      .svc-text { flex:0 0 auto; width:55%; padding:20px 18px; background:rgba(255,255,255,0.92); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); }
+      .svc-img-wrap { flex:1; height:100%; }
+      .svc-img-wrap::before { top:0; left:0; bottom:0; right:auto; width:24px; height:100%; background:linear-gradient(to right,rgba(255,255,255,0.92),transparent); }
+      .adv-grid { grid-template-columns:1fr; }
+      .steps-row { flex-direction:column; align-items:center; gap:28px; }
+      .steps-row::after { display:none; }
+      .step { flex:none; width:100%; max-width:300px; }
+      .reviews-grid { grid-template-columns:1fr; }
+      .form-grid { grid-template-columns:1fr; }
+      .form-field.full { grid-column:1; }
+      .footer { padding:36px 20px; }
+      .footer-inner { grid-template-columns:1fr; gap:28px; }
+      .footer-cta-side { text-align:center; }
+      .footer-contacts { justify-content:center; }
+      .footer-cta-btn { width:100%; }
+      .popup-box { padding:28px 20px; margin:16px; border-radius:18px; }
+      .popup-form-grid { grid-template-columns:1fr; }
+      .popup-field.full { grid-column:1; }
+    }
+
+    @media (max-width:400px) {
+      .hero h1 { font-size:30px; }
+      .hero-tagline { font-size:18px; }
+      .section-title { font-size:22px; }
+      .nav-logo { font-size:13px; }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="particle-canvas"></canvas>
+<canvas id="orb-canvas"></canvas>
+
+
+<!-- POPUP -->
+<div class="popup-overlay" id="popup">
+  <div class="popup-box">
+    <button class="popup-close" onclick="closePopup()">✕</button>
+    <div id="popup-form-wrap">
+      <div class="popup-tag" data-i18n="popup_tag"></div>
+      <div class="popup-title" data-i18n="popup_title"></div>
+      <p class="popup-sub" data-i18n="popup_sub"></p>
+      <div class="popup-form-grid">
+        <div class="popup-field">
+          <div class="popup-label" data-i18n="field_name"></div>
+          <input class="popup-input" type="text" data-i18n-placeholder="ph_name" id="p-name" />
+        </div>
+        <div class="popup-field">
+          <div class="popup-label" data-i18n="field_phone"></div>
+          <input class="popup-input" type="tel" placeholder="+34 6__ ___ ___" id="p-phone" />
+        </div>
+        <div class="popup-field full">
+          <div class="popup-label">Email</div>
+          <input class="popup-input" type="email" placeholder="example@gmail.com" id="p-email" />
+        </div>
+        <div class="popup-field full">
+          <div class="popup-label" data-i18n="field_dir"></div>
+          <select class="popup-input" id="p-dir">
+            <option data-i18n="dir_surg"></option>
+            <option data-i18n="dir_proc"></option>
+            <option data-i18n="dir_phle"></option>
+            <option data-i18n="dir_endo"></option>
+          </select>
+        </div>
+        <div class="popup-field full">
+          <div class="popup-label" data-i18n="field_comment"></div>
+          <textarea class="popup-input" rows="2" id="p-msg" data-i18n-placeholder="ph_comment" style="resize:none;"></textarea>
+        </div>
+      </div>
+      <button class="popup-btn" onclick="submitPopup()" id="p-submit-btn" data-i18n="btn_submit"></button>
+      <div id="p-form-error" style="display:none;color:#e53e3e;font-size:12px;margin-top:8px;text-align:center;"></div>
+    </div>
+    <div class="popup-success" id="popup-success">
+      <div class="popup-success-icon">✅</div>
+      <div class="popup-success-title" data-i18n="thanks_title"></div>
+      <p class="popup-success-sub" data-i18n="thanks_sub"></p>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav class="nav" id="main-nav">
+  <div class="nav-logo">Денис <span>Кузьменко</span></div>
+  <div class="nav-links">
+    <a href="#approach" data-i18n="nav_approach"></a>
+    <a href="#services" data-i18n="nav_services"></a>
+    <a href="#advantages" data-i18n="nav_adv"></a>
+    <a href="#steps" data-i18n="nav_steps"></a>
+    <a href="#reviews" data-i18n="nav_reviews"></a>
+    <a href="#faq">FAQ</a>
+  </div>
+  <div class="lang-bar">
+    <button class="lang-btn active" id="btn-ru" onclick="setLang('ru')"><span class="flag">🇷🇺</span> RU</button>
+    <button class="lang-btn" id="btn-ua" onclick="setLang('ua')"><span class="flag">🇺🇦</span> UA</button>
+    <button class="lang-btn" id="btn-en" onclick="setLang('en')"><span class="flag">🇬🇧</span> EN</button>
+  </div>
+  <button class="nav-hamburger" id="hamburger" onclick="toggleDrawer()" aria-label="Меню">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- MOBILE DRAWER -->
+<div class="nav-drawer" id="nav-drawer">
+  <a href="#approach" onclick="closeDrawer()" data-i18n="nav_approach"></a>
+  <a href="#services" onclick="closeDrawer()" data-i18n="nav_services"></a>
+  <a href="#advantages" onclick="closeDrawer()" data-i18n="nav_adv"></a>
+  <a href="#steps" onclick="closeDrawer()" data-i18n="nav_steps"></a>
+  <a href="#reviews" onclick="closeDrawer()" data-i18n="nav_reviews"></a>
+  <a href="#faq" onclick="closeDrawer()">FAQ</a>
+  <button class="drawer-cta" onclick="closeDrawer();openPopup()" data-i18n="nav_cta_full"></button>
+</div>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <img class="hero-bg-img" src="https://res.cloudinary.com/dhk1w5tzb/image/upload/q_auto/f_auto/v1780606930/doctor_cover.png" alt="Доктор Кузьменко" />
+  <div class="hero-overlay"></div>
+  <div class="hero-dots"></div>
+  <div class="hero-content">
+    <div class="hero-badge"><div class="hero-badge-dot"></div> <span data-i18n="hero_badge"></span></div>
+    <h1>Денис<br><span class="grad">Кузьменко</span></h1>
+    <div class="hero-creds" data-i18n="hero_creds"></div>
+    <div class="hero-tagline" data-i18n="hero_tagline"></div>
+    <p class="hero-desc" data-i18n="hero_desc"></p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="openPopup()" data-i18n="hero_btn1"></button>
+      <button class="btn-secondary" onclick="document.getElementById('approach').scrollIntoView({behavior:'smooth'})" data-i18n="hero_btn2"></button>
+    </div>
+    <div class="hero-pills">
+      <div class="hero-pill"><div class="hero-pill-icon">⚡</div> <span data-i18n="pill1"></span></div>
+      <div class="hero-pill"><div class="hero-pill-icon">🌍</div> <span data-i18n="pill2"></span></div>
+      <div class="hero-pill"><div class="hero-pill-icon">🔬</div> <span data-i18n="pill3"></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- APPROACH -->
+<section class="section" id="approach">
+  <div class="section-tag reveal" data-i18n="appr_tag"></div>
+  <div class="section-title reveal" data-i18n="appr_title"></div>
+  <p class="section-sub reveal" data-i18n="appr_sub"></p>
+  <div class="approach-grid">
+    <div class="approach-card reveal reveal-delay-1"><div class="ac-icon">💊</div><div class="ac-title" data-i18n="appr_c1t"></div><div class="ac-desc" data-i18n="appr_c1d"></div></div>
+    <div class="approach-card reveal reveal-delay-2"><div class="ac-icon">🎯</div><div class="ac-title" data-i18n="appr_c2t"></div><div class="ac-desc" data-i18n="appr_c2d"></div></div>
+    <div class="approach-card reveal reveal-delay-3"><div class="ac-icon">🧬</div><div class="ac-title" data-i18n="appr_c3t"></div><div class="ac-desc" data-i18n="appr_c3d"></div></div>
+    <div class="approach-card reveal reveal-delay-4"><div class="ac-icon">📋</div><div class="ac-title" data-i18n="appr_c4t"></div><div class="ac-desc" data-i18n="appr_c4d"></div></div>
+    <div class="approach-card reveal reveal-delay-5"><div class="ac-icon">🔄</div><div class="ac-title" data-i18n="appr_c5t"></div><div class="ac-desc" data-i18n="appr_c5d"></div></div>
+    <div class="approach-card reveal reveal-delay-6"><div class="ac-icon">🛡️</div><div class="ac-title" data-i18n="appr_c6t"></div><div class="ac-desc" data-i18n="appr_c6d"></div></div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="section services-bg" id="services">
+  <div class="section-tag reveal" data-i18n="svc_tag"></div>
+  <div class="section-title reveal" data-i18n="svc_title"></div>
+  <p class="section-sub reveal" data-i18n="svc_sub"></p>
+  <div class="services-grid">
+    <div class="service-card reveal reveal-delay-1">
+      <div class="svc-text">
+        <div class="svc-tag" data-i18n="dir_surg"></div>
+        <div class="svc-title" data-i18n="svc1_title"></div>
+        <ul class="svc-items">
+          <li data-i18n="svc1_i1"></li><li data-i18n="svc1_i2"></li><li data-i18n="svc1_i3"></li><li data-i18n="svc1_i4"></li><li data-i18n="svc1_i5"></li>
+        </ul>
+      </div>
+      <div class="svc-img-wrap"><img class="svc-img" src="https://res.cloudinary.com/dhk1w5tzb/image/upload/q_auto/f_auto/v1781452644/dr_kuzmenko_abgominoplastic_vtpx4w.png" alt="" /></div>
+    </div>
+    <div class="service-card reveal reveal-delay-2">
+      <div class="svc-text">
+        <div class="svc-tag" data-i18n="dir_phle"></div>
+        <div class="svc-title" data-i18n="svc2_title"></div>
+        <ul class="svc-items">
+          <li data-i18n="svc2_i1"></li><li data-i18n="svc2_i2"></li><li data-i18n="svc2_i3"></li><li data-i18n="svc2_i4"></li><li data-i18n="svc2_i5"></li>
+        </ul>
+      </div>
+      <div class="svc-img-wrap"><img class="svc-img" src="https://res.cloudinary.com/dhk1w5tzb/image/upload/q_auto/f_auto/v1780611505/varikoz_eqgrqb.png" alt="" /></div>
+    </div>
+    <div class="service-card reveal reveal-delay-3">
+      <div class="svc-text">
+        <div class="svc-tag" data-i18n="dir_proc"></div>
+        <div class="svc-title" data-i18n="svc3_title"></div>
+        <ul class="svc-items">
+          <li data-i18n="svc3_i1"></li><li data-i18n="svc3_i2"></li><li data-i18n="svc3_i3"></li><li data-i18n="svc3_i4"></li><li data-i18n="svc3_i5"></li>
+        </ul>
+      </div>
+      <div class="svc-img-wrap"><img class="svc-img" src="https://res.cloudinary.com/dhk1w5tzb/image/upload/q_auto/f_auto/v1781453469/dr_kuzmenko_proctology_ttoozn.png" alt="" /></div>
+    </div>
+    <div class="service-card reveal reveal-delay-4">
+      <div class="svc-text">
+        <div class="svc-tag" data-i18n="dir_endo"></div>
+        <div class="svc-title" data-i18n="svc4_title"></div>
+        <ul class="svc-items">
+          <li data-i18n="svc4_i1"></li><li data-i18n="svc4_i2"></li><li data-i18n="svc4_i3"></li><li data-i18n="svc4_i4"></li>
+        </ul>
+      </div>
+      <div class="svc-img-wrap"><img class="svc-img" src="https://res.cloudinary.com/dhk1w5tzb/image/upload/q_auto/f_auto/v1780611443/endoscopia_gaunx0.png" alt="" /></div>
+    </div>
+  </div>
+</section>
+
+<!-- ADVANTAGES -->
+<section class="section" id="advantages">
+  <div class="section-tag reveal" data-i18n="adv_tag"></div>
+  <div class="section-title reveal" data-i18n="adv_title"></div>
+  <p class="section-sub reveal" data-i18n="adv_sub"></p>
+  <div class="adv-grid">
+    <div class="adv-card reveal reveal-delay-1"><div class="adv-icon-wrap">🔬</div><div class="adv-title" data-i18n="adv_c1t"></div><div class="adv-desc" data-i18n="adv_c1d"></div></div>
+    <div class="adv-card reveal reveal-delay-2"><div class="adv-icon-wrap">🏠</div><div class="adv-title" data-i18n="adv_c2t"></div><div class="adv-desc" data-i18n="adv_c2d"></div></div>
+    <div class="adv-card reveal reveal-delay-3"><div class="adv-icon-wrap">✂️</div><div class="adv-title" data-i18n="adv_c3t"></div><div class="adv-desc" data-i18n="adv_c3d"></div></div>
+    <div class="adv-card reveal reveal-delay-4"><div class="adv-icon-wrap">⚡</div><div class="adv-title" data-i18n="adv_c4t"></div><div class="adv-desc" data-i18n="adv_c4d"></div></div>
+    <div class="adv-card reveal reveal-delay-5"><div class="adv-icon-wrap">📌</div><div class="adv-title" data-i18n="adv_c5t"></div><div class="adv-desc" data-i18n="adv_c5d"></div></div>
+    <div class="adv-card reveal reveal-delay-6"><div class="adv-icon-wrap">🤝</div><div class="adv-title" data-i18n="adv_c6t"></div><div class="adv-desc" data-i18n="adv_c6d"></div></div>
+  </div>
+</section>
+
+<!-- STEPS -->
+<section class="section steps-bg" id="steps">
+  <div class="section-tag reveal" style="text-align:center;" data-i18n="steps_tag"></div>
+  <div class="section-title reveal" style="text-align:center;" data-i18n="steps_title"></div>
+  <p class="section-sub reveal" style="margin:0 auto 52px;text-align:center;" data-i18n="steps_sub"></p>
+  <div class="steps-row">
+    <div class="step reveal reveal-delay-1"><div class="step-num">1</div><div class="step-title" data-i18n="step1t"></div><div class="step-desc" data-i18n="step1d"></div></div>
+    <div class="step reveal reveal-delay-2"><div class="step-num">2</div><div class="step-title" data-i18n="step2t"></div><div class="step-desc" data-i18n="step2d"></div></div>
+    <div class="step reveal reveal-delay-3"><div class="step-num">3</div><div class="step-title" data-i18n="step3t"></div><div class="step-desc" data-i18n="step3d"></div></div>
+    <div class="step reveal reveal-delay-4"><div class="step-num">4</div><div class="step-title" data-i18n="step4t"></div><div class="step-desc" data-i18n="step4d"></div></div>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section class="section" id="reviews">
+  <div class="section-tag reveal" data-i18n="rev_tag"></div>
+  <div class="section-title reveal" data-i18n="rev_title"></div>
+  <p class="section-sub reveal" style="margin-bottom:40px;" data-i18n="rev_sub"></p>
+  <div class="reviews-grid">
+    <div class="review-card reveal reveal-delay-1">
+      <div class="review-stars"><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span></div>
+      <p class="review-text" data-i18n="rev1_text"></p>
+      <div class="review-author"><div class="review-avatar">АМ</div><div><div class="review-name" data-i18n="rev1_name"></div><div class="review-date" data-i18n="rev1_date"></div></div></div>
+    </div>
+    <div class="review-card reveal reveal-delay-2">
+      <div class="review-stars"><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span></div>
+      <p class="review-text" data-i18n="rev2_text"></p>
+      <div class="review-author"><div class="review-avatar">ЕК</div><div><div class="review-name" data-i18n="rev2_name"></div><div class="review-date" data-i18n="rev2_date"></div></div></div>
+    </div>
+    <div class="review-card reveal reveal-delay-3">
+      <div class="review-stars"><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span></div>
+      <p class="review-text" data-i18n="rev3_text"></p>
+      <div class="review-author"><div class="review-avatar">ВС</div><div><div class="review-name" data-i18n="rev3_name"></div><div class="review-date" data-i18n="rev3_date"></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FORM -->
+<section class="section form-section" id="contact">
+  <div class="form-wrap">
+    <div style="text-align:center;margin-bottom:40px;">
+      <div class="section-tag reveal" style="text-align:center;" data-i18n="form_tag"></div>
+      <div class="section-title reveal" style="text-align:center;" data-i18n="form_title"></div>
+      <p class="reveal" style="font-size:15px;color:#4a5568;" data-i18n="form_sub"></p>
+    </div>
+    <div id="main-form-wrap">
+      <div class="form-grid">
+        <div class="form-field"><div class="form-label" data-i18n="field_name"></div><input class="form-input" type="text" data-i18n-placeholder="ph_name" id="m-name" /></div>
+        <div class="form-field"><div class="form-label" data-i18n="field_phone"></div><input class="form-input" type="tel" placeholder="+34 6__ ___ ___" id="m-phone" /></div>
+        <div class="form-field"><div class="form-label">Email</div><input class="form-input" type="email" placeholder="example@gmail.com" id="m-email" /></div>
+        <div class="form-field"><div class="form-label" data-i18n="field_dir"></div>
+          <select class="form-input" id="m-dir">
+            <option data-i18n="dir_surg"></option><option data-i18n="dir_proc"></option><option data-i18n="dir_phle"></option><option data-i18n="dir_endo"></option>
+          </select>
+        </div>
+        <div class="form-field full"><div class="form-label" data-i18n="field_comment"></div><textarea class="form-input" rows="3" data-i18n-placeholder="ph_comment" style="resize:vertical;" id="m-msg"></textarea></div>
+      </div>
+      <button class="form-btn" onclick="submitMainForm()" id="m-submit-btn" data-i18n="nav_cta_full"></button>
+      <div id="m-form-error" style="display:none;color:#e53e3e;font-size:13px;margin-top:10px;text-align:center;"></div>
+    </div>
+    <div id="main-form-success" style="display:none;text-align:center;padding:40px 20px;">
+      <div style="font-size:52px;margin-bottom:16px;">✅</div>
+      <div style="font-size:22px;font-weight:800;color:#0f1923;margin-bottom:8px;" data-i18n="thanks_title"></div>
+      <p style="font-size:15px;color:#4a5568;" data-i18n="thanks_sub"></p>
+    </div>
+  </div>
+</section>
+
+<!-- LOCATION -->
+<section class="section" id="location">
+  <div class="section-tag reveal" data-i18n="loc_tag"></div>
+  <div class="section-title reveal" data-i18n="loc_title"></div>
+  <p class="section-sub reveal" data-i18n="loc_sub"></p>
+
+  <div class="location-grid">
+
+    <!-- Left: address + services + photos -->
+    <div class="location-left">
+
+      <div class="location-address-card reveal">
+        <div class="location-address-row">
+          <div class="loc-icon">📍</div>
+          <div>
+            <div class="loc-label" data-i18n="loc_addr_label"></div>
+            <div class="loc-value">str. Gh. Asachi 1,<br>Chișinău, MD-2028, Moldova</div>
+          </div>
+        </div>
+        <div class="location-address-row">
+          <div class="loc-icon">🏥</div>
+          <div>
+            <div class="loc-label" data-i18n="loc_clinic_label"></div>
+            <div class="loc-value">Forum Clinic</div>
+          </div>
+        </div>
+        <div class="location-address-row">
+          <div class="loc-icon">⚕️</div>
+          <div>
+            <div class="loc-label" data-i18n="loc_services_label"></div>
+            <div class="location-services-tags">
+              <span class="loc-tag" data-i18n="dir_surg"></span>
+              <span class="loc-tag" data-i18n="dir_proc"></span>
+              <span class="loc-tag" data-i18n="dir_phle"></span>
+              <span class="loc-tag" data-i18n="dir_endo"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="location-photos reveal reveal-delay-1">
+        <div class="location-photo">
+          <img src="https://res.cloudinary.com/dhk1w5tzb/image/upload/q_auto/f_auto/v1780747631/dr.kuzmenko_nos41t.png" alt="Доктор Кузьменко в клинике" />
+        </div>
+        <div class="location-photo">
+          <img src="https://res.cloudinary.com/dhk1w5tzb/image/upload/q_auto/f_auto/v1780747630/forum_clinic_otltky.jpg" alt="Forum Clinic интерьер" />
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Right: Google Maps embed -->
+    <div class="location-map reveal reveal-delay-2">
+      <iframe
+        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d571.9678311841898!2d28.826072084621206!3d47.005825456743004!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x40c97f8ebdcde477%3A0x33b134934313191e!2sForum%20Clinic!5e0!3m2!1sru!2sus!4v1780748979287!5m2!1sru!2sus"
+        allowfullscreen=""
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        title="Forum Clinic — str. Gh. Asachi 1, Chișinău">
+      </iframe>
+    </div>
+
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="section" id="faq">
+  <div style="text-align:center;margin-bottom:40px;">
+    <div class="section-tag reveal" style="text-align:center;">FAQ</div>
+    <div class="section-title reveal" style="text-align:center;" data-i18n="faq_title"></div>
+  </div>
+  <div class="faq-list">
+    <div class="faq-item reveal"><div class="faq-q" onclick="toggleFaq(this)"><span data-i18n="faq1q"></span><span class="faq-q-icon">+</span></div><div class="faq-a" data-i18n="faq1a"></div></div>
+    <div class="faq-item reveal reveal-delay-1"><div class="faq-q" onclick="toggleFaq(this)"><span data-i18n="faq2q"></span><span class="faq-q-icon">+</span></div><div class="faq-a" data-i18n="faq2a"></div></div>
+    <div class="faq-item reveal reveal-delay-2"><div class="faq-q" onclick="toggleFaq(this)"><span data-i18n="faq3q"></span><span class="faq-q-icon">+</span></div><div class="faq-a" data-i18n="faq3a"></div></div>
+    <div class="faq-item reveal reveal-delay-3"><div class="faq-q" onclick="toggleFaq(this)"><span data-i18n="faq4q"></span><span class="faq-q-icon">+</span></div><div class="faq-a" data-i18n="faq4a"></div></div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div>
+      <div class="footer-logo">Денис <span>Кузьменко</span></div>
+      <div class="footer-creds" data-i18n="footer_creds"></div>
+      <div class="footer-contacts">
+        <button class="footer-contact-btn fcb-wa" onclick="window.open('https://wa.me/','_blank')">WhatsApp</button>
+        <button class="footer-contact-btn fcb-tg" onclick="window.open('https://t.me/drkuzmenkodenis','_blank')">Telegram</button>
+      </div>
+    </div>
+    <div class="footer-cta-side">
+      <p data-i18n="footer_cta_q"></p>
+      <button class="footer-cta-btn" onclick="openPopup()" data-i18n="nav_cta_full"></button>
+    </div>
+  </div>
+  <div class="footer-copy" data-i18n="footer_copy"></div>
+</footer>
+
+<script>
+/* ══════════════════════════════════════════════════
+   i18n TRANSLATIONS
+══════════════════════════════════════════════════ */
+const T = {
+  ru: {
+    nav_approach:'Подход', nav_services:'Направления', nav_adv:'Преимущества',
+    nav_steps:'Схема', nav_reviews:'Отзывы',
+    nav_cta:'Записаться', nav_cta_full:'Записаться на приём',
+    hero_badge:'Принимает пациентов',
+    hero_creds:'Хирург I кат. · Колопроктолог I кат. · Эндоскопист',
+    hero_tagline:'Современная хирургия<br>без лишних операций',
+    hero_desc:'Минимально инвазивные методики, органосохраняющее лечение и быстрое восстановление по протоколу FastTrack.',
+    hero_btn1:'Записаться на консультацию', hero_btn2:'Узнать подробнее',
+    pill1:'Более быстрый возврат к привычной жизни',
+    pill2:'Международные стандарты лечения',
+    pill3:'Эндоскопическая и лазерная хирургия',
+    appr_tag:'Мой подход', appr_title:'Когда операция действительно нужна',
+    appr_sub:'Я придерживаюсь принципа: минимальное вмешательство, максимальный результат.',
+    appr_c1t:'Лечение без операции', appr_c1d:'Если существует эффективный консервативный метод — он будет предложен первым.',
+    appr_c2t:'Минимально инвазивная хирургия', appr_c2d:'Малоинвазивные и эндоскопические методики как стандарт, не исключение.',
+    appr_c3t:'Сохранение органов и функций', appr_c3d:'Органосохраняющий подход на всех этапах планирования лечения.',
+    appr_c4t:'Evidence-Based медицина', appr_c4d:'Только доказательные методы с подтверждённой эффективностью.',
+    appr_c5t:'FastTrack хирургия', appr_c5d:'Протокол ускоренного восстановления — быстрее к привычной жизни.',
+    appr_c6t:'Профилактика осложнений', appr_c6d:'Контроль заживления и долгосрочное наблюдение на всех этапах.',
+    svc_tag:'Направления лечения', svc_title:'Специализация',
+    svc_sub:'Плановая и экстренная хирургия, флебология, колопроктология и эндоскопическая диагностика.',
+    dir_surg:'Хирургия', dir_proc:'Колопроктология', dir_phle:'Флебология', dir_endo:'Эндоскопия',
+    svc1_title:'Плановая хирургия', svc1_i1:'Грыжи живота', svc1_i2:'Абдоминопластика', svc1_i3:'Диастаз прямых мышц', svc1_i4:'Желчнокаменная болезнь', svc1_i5:'Удаление новообразований',
+    svc2_title:'Варикозная болезнь', svc2_i1:'ЭВЛК', svc2_i2:'Минифлебэктомия', svc2_i3:'Склеротерапия', svc2_i4:'Трофические язвы', svc2_i5:'Тромбофлебиты',
+    svc3_title:'Колопроктология', svc3_i1:'Геморрой', svc3_i2:'Анальные трещины', svc3_i3:'Свищи прямой кишки', svc3_i4:'Парапроктит', svc3_i5:'Лазерное лечение',
+    svc4_title:'Диагностика', svc4_i1:'Гастроскопия', svc4_i2:'Колоноскопия', svc4_i3:'Биопсия', svc4_i4:'Полипэктомия',
+    adv_tag:'Преимущества', adv_title:'Почему выбирают меня', adv_sub:'Современные технологии, индивидуальный подход и полное сопровождение.',
+    adv_c1t:'Лазерные технологии', adv_c1d:'Современное оборудование для точного и щадящего лечения',
+    adv_c2t:'Амбулаторно', adv_c2d:'Большинство операций без госпитализации — в тот же день домой',
+    adv_c3t:'Мин. травматизация', adv_c3d:'Минимальное воздействие на окружающие ткани',
+    adv_c4t:'Быстрое восстановление', adv_c4d:'FastTrack протокол сокращает реабилитацию вдвое',
+    adv_c5t:'Индивидуальный план', adv_c5d:'Персональная программа лечения для каждого пациента',
+    adv_c6t:'Полное сопровождение', adv_c6d:'Наблюдение на всех этапах до полного выздоровления',
+    steps_tag:'Схема работы', steps_title:'Всего 4 шага', steps_sub:'От первого обращения до полного восстановления.',
+    step1t:'Консультация', step1d:'Первичный осмотр, сбор анамнеза и определение проблемы',
+    step2t:'Диагностика', step2d:'Необходимые обследования и лабораторные анализы',
+    step3t:'План лечения', step3d:'Индивидуальная программа с учётом всех особенностей',
+    step4t:'Операция и уход', step4d:'Проведение вмешательства и сопровождение до выздоровления',
+    rev_tag:'Отзывы', rev_title:'Говорят пациенты', rev_sub:'Реальный опыт лечения у Дениса Сергеевича.',
+    rev1_text:'Операция прошла быстро и без осложнений. Уже через несколько дней вернулся к привычной работе. Очень доволен результатом.',
+    rev1_name:'Андрей М.', rev1_date:'Март 2024',
+    rev2_text:'Долго откладывала визит к врачу, но Денис Сергеевич объяснил всё чётко. Лечение прошло амбулаторно, никакой госпитализации.',
+    rev2_name:'Елена К.', rev2_date:'Январь 2025',
+    rev3_text:'Профессиональный подход, современные методы. После лазерного лечения восстановление заняло минимум времени. Рекомендую.',
+    rev3_name:'Виктор С.', rev3_date:'Февраль 2026',
+    form_tag:'Запись', form_title:'Запишитесь на консультацию', form_sub:'Не откладывайте решение проблемы.',
+    field_name:'Имя *', field_phone:'Телефон *', field_dir:'Направление', field_comment:'Комментарий',
+    ph_name:'Ваше имя', ph_comment:'Опишите проблему кратко...',
+    popup_tag:'Запись', popup_title:'Записаться на приём', popup_sub:'Мы свяжемся с вами в ближайшее время.',
+    btn_submit:'Отправить заявку',
+    thanks_title:'Спасибо!', thanks_sub:'Мы свяжемся с вами в ближайшее время.',
+    err_required:'Пожалуйста, заполните имя и телефон.',
+    err_send:'Не удалось отправить заявку. Попробуйте позвонить нам напрямую.',
+    faq_title:'Частые вопросы',
+    loc_tag:'Где принимает врач', loc_title:'Приём в Кишинёве, Молдова',
+    loc_sub:'Денис Кузьменко ведёт приём в Кишинёве на базе Forum Clinic — современного многопрофильного медицинского центра. Здесь выполняются плановые операции, эндоскопическая диагностика, лечение варикоза и колопроктологических заболеваний в условиях амбулатории и стационара.',
+    loc_addr_label:'Адрес', loc_clinic_label:'Клиника', loc_services_label:'Направления приёма',
+    faq1q:'Можно ли избежать операции?', faq1a:'Если существует эффективный консервативный метод — он будет предложен первым. Операция только по реальным показаниям.',
+    faq2q:'Сколько длится восстановление?', faq2a:'Зависит от вида вмешательства, но FastTrack-протокол позволяет существенно сократить сроки реабилитации.',
+    faq3q:'Нужна ли госпитализация?', faq3a:'Многие процедуры выполняются амбулаторно — вы приходите, получаете лечение и уходите домой в тот же день.',
+    faq4q:'Какие методы используются?', faq4a:'Лазерные технологии, эндоскопические и малоинвазивные вмешательства, соответствующие международным стандартам.',
+    footer_creds:'Хирург I категории\nКолопроктолог I категории\nЭндоскопист',
+    footer_cta_q:'Готовы к консультации?',
+    footer_copy:'© 2026 Денис Сергеевич Кузьменко. Все права защищены.'
+  },
+  ua: {
+    nav_approach:'Підхід', nav_services:'Напрямки', nav_adv:'Переваги',
+    nav_steps:'Схема', nav_reviews:'Відгуки',
+    nav_cta:'Записатись', nav_cta_full:'Записатись на прийом',
+    hero_badge:'Приймає пацієнтів',
+    hero_creds:'Хірург I кат. · Колопроктолог I кат. · Ендоскопіст',
+    hero_tagline:'Сучасна хірургія<br>без зайвих операцій',
+    hero_desc:'Мінімально інвазивні методики, органозберігаюче лікування та швидке відновлення за протоколом FastTrack.',
+    hero_btn1:'Записатись на консультацію', hero_btn2:'Дізнатись більше',
+    pill1:'Швидше повернення до звичного життя',
+    pill2:'Міжнародні стандарти лікування',
+    pill3:'Ендоскопічна та лазерна хірургія',
+    appr_tag:'Мій підхід', appr_title:'Коли операція справді потрібна',
+    appr_sub:'Я дотримуюсь принципу: мінімальне втручання, максимальний результат.',
+    appr_c1t:'Лікування без операції', appr_c1d:'Якщо існує ефективний консервативний метод — він буде запропонований першим.',
+    appr_c2t:'Мінімально інвазивна хірургія', appr_c2d:'Малоінвазивні та ендоскопічні методики як стандарт, а не виняток.',
+    appr_c3t:'Збереження органів і функцій', appr_c3d:'Органозберігаючий підхід на всіх етапах планування лікування.',
+    appr_c4t:'Evidence-Based медицина', appr_c4d:'Тільки доказові методи з підтвердженою ефективністю.',
+    appr_c5t:'FastTrack хірургія', appr_c5d:'Протокол прискореного відновлення — швидше до звичного життя.',
+    appr_c6t:'Профілактика ускладнень', appr_c6d:'Контроль загоєння та довготривале спостереження на всіх етапах.',
+    svc_tag:'Напрямки лікування', svc_title:'Спеціалізація',
+    svc_sub:'Планова та екстрена хірургія, флебологія, колопроктологія та ендоскопічна діагностика.',
+    dir_surg:'Хірургія', dir_proc:'Колопроктологія', dir_phle:'Флебологія', dir_endo:'Ендоскопія',
+    svc1_title:'Планова хірургія', svc1_i1:'Грижі живота', svc1_i2:'Абдомінопластика', svc1_i3:'Діастаз прямих м\'язів', svc1_i4:'Жовчнокам\'яна хвороба', svc1_i5:'Видалення новоутворень',
+    svc2_title:'Варикозна хвороба', svc2_i1:'ЕВЛК', svc2_i2:'Мінфлебектомія', svc2_i3:'Склеротерапія', svc2_i4:'Трофічні виразки', svc2_i5:'Тромбофлебіти',
+    svc3_title:'Колопроктологія', svc3_i1:'Гемороїд', svc3_i2:'Анальні тріщини', svc3_i3:'Нориці прямої кишки', svc3_i4:'Парапроктит', svc3_i5:'Лазерне лікування',
+    svc4_title:'Діагностика', svc4_i1:'Гастроскопія', svc4_i2:'Колоноскопія', svc4_i3:'Біопсія', svc4_i4:'Поліпектомія',
+    adv_tag:'Переваги', adv_title:'Чому обирають мене', adv_sub:'Сучасні технології, індивідуальний підхід та повний супровід.',
+    adv_c1t:'Лазерні технології', adv_c1d:'Сучасне обладнання для точного та щадного лікування',
+    adv_c2t:'Амбулаторно', adv_c2d:'Більшість операцій без госпіталізації — того ж дня додому',
+    adv_c3t:'Мін. травматизація', adv_c3d:'Мінімальний вплив на навколишні тканини',
+    adv_c4t:'Швидке відновлення', adv_c4d:'Протокол FastTrack скорочує реабілітацію вдвічі',
+    adv_c5t:'Індивідуальний план', adv_c5d:'Персональна програма лікування для кожного пацієнта',
+    adv_c6t:'Повний супровід', adv_c6d:'Спостереження на всіх етапах до повного одужання',
+    steps_tag:'Схема роботи', steps_title:'Лише 4 кроки', steps_sub:'Від першого звернення до повного відновлення.',
+    step1t:'Консультація', step1d:'Первинний огляд, збір анамнезу та визначення проблеми',
+    step2t:'Діагностика', step2d:'Необхідні обстеження та лабораторні аналізи',
+    step3t:'План лікування', step3d:'Індивідуальна програма з урахуванням усіх особливостей',
+    step4t:'Операція та догляд', step4d:'Проведення втручання та супровід до одужання',
+    rev_tag:'Відгуки', rev_title:'Говорять пацієнти', rev_sub:'Реальний досвід лікування у Дениса Сергійовича.',
+    rev1_text:'Операція пройшла швидко та без ускладнень. Вже через кілька днів повернувся до звичної роботи. Дуже задоволений результатом.',
+    rev1_name:'Андрій М.', rev1_date:'Березень 2024',
+    rev2_text:'Довго відкладала візит до лікаря, але Денис Сергійович пояснив усе чітко. Лікування пройшло амбулаторно, жодної госпіталізації.',
+    rev2_name:'Олена К.', rev2_date:'Січень 2025',
+    rev3_text:'Професійний підхід, сучасні методи. Після лазерного лікування відновлення зайняло мінімум часу. Рекомендую.',
+    rev3_name:'Віктор С.', rev3_date:'Лютий 2026',
+    form_tag:'Запис', form_title:'Запишіться на консультацію', form_sub:'Не відкладайте вирішення проблеми.',
+    field_name:"Ім'я *", field_phone:'Телефон *', field_dir:'Напрямок', field_comment:'Коментар',
+    ph_name:"Ваше ім'я", ph_comment:'Опишіть проблему коротко...',
+    popup_tag:'Запис', popup_title:'Записатись на прийом', popup_sub:'Ми зв\'яжемось з вами найближчим часом.',
+    btn_submit:'Надіслати заявку',
+    thanks_title:'Дякуємо!', thanks_sub:'Ми зв\'яжемось з вами найближчим часом.',
+    err_required:'Будь ласка, заповніть ім\'я та телефон.',
+    err_send:'Не вдалося надіслати заявку. Спробуйте зателефонувати нам напряму.',
+    faq_title:'Часті запитання',
+    loc_tag:'Де приймає лікар', loc_title:'Прийом у Кишиневі, Молдова',
+    loc_sub:'Денис Кузьменко веде прийом у Кишиневі на базі Forum Clinic — сучасного багатопрофільного медичного центру. Тут виконуються планові операції, ендоскопічна діагностика, лікування варикозу та колопроктологічних захворювань в умовах амбулаторії та стаціонару.',
+    loc_addr_label:'Адреса', loc_clinic_label:'Клініка', loc_services_label:'Напрямки прийому',
+    faq1q:'Чи можна уникнути операції?', faq1a:'Якщо існує ефективний консервативний метод — він буде запропонований першим. Операція лише за реальними показаннями.',
+    faq2q:'Скільки триває відновлення?', faq2a:'Залежить від виду втручання, але протокол FastTrack суттєво скорочує терміни реабілітації.',
+    faq3q:'Чи потрібна госпіталізація?', faq3a:'Багато процедур виконуються амбулаторно — ви приходите, отримуєте лікування та йдете додому того ж дня.',
+    faq4q:'Які методи використовуються?', faq4a:'Лазерні технології, ендоскопічні та малоінвазивні втручання відповідно до міжнародних стандартів.',
+    footer_creds:'Хірург I категорії\nКолопроктолог I категорії\nЕндоскопіст',
+    footer_cta_q:'Готові до консультації?',
+    footer_copy:'© 2026 Денис Сергійович Кузьменко. Усі права захищені.'
+  },
+  en: {
+    nav_approach:'Approach', nav_services:'Services', nav_adv:'Advantages',
+    nav_steps:'Process', nav_reviews:'Reviews',
+    nav_cta:'Book Now', nav_cta_full:'Book an appointment',
+    hero_badge:'Accepting patients',
+    hero_creds:'Surgeon Cat. I · Coloproctologist Cat. I · Endoscopist',
+    hero_tagline:'Modern surgery\nwithout unnecessary procedures',
+    hero_desc:'Minimally invasive techniques, organ-preserving treatment and fast recovery using the FastTrack protocol.',
+    hero_btn1:'Book a consultation', hero_btn2:'Learn more',
+    pill1:'Faster return to normal life',
+    pill2:'International treatment standards',
+    pill3:'Endoscopic and laser surgery',
+    appr_tag:'My approach', appr_title:'When surgery is truly necessary',
+    appr_sub:'I follow one principle: minimal intervention, maximum result.',
+    appr_c1t:'Non-surgical treatment', appr_c1d:'If an effective conservative method exists, it will be offered first.',
+    appr_c2t:'Minimally invasive surgery', appr_c2d:'Minimally invasive and endoscopic techniques as a standard, not an exception.',
+    appr_c3t:'Organ preservation', appr_c3d:'Organ-preserving approach at every stage of treatment planning.',
+    appr_c4t:'Evidence-Based medicine', appr_c4d:'Only evidence-based methods with proven effectiveness.',
+    appr_c5t:'FastTrack surgery', appr_c5d:'Accelerated recovery protocol — back to normal life faster.',
+    appr_c6t:'Complication prevention', appr_c6d:'Healing control and long-term monitoring at every stage.',
+    svc_tag:'Treatment areas', svc_title:'Specialization',
+    svc_sub:'Elective and emergency surgery, phlebology, coloproctology and endoscopic diagnostics.',
+    dir_surg:'Surgery', dir_proc:'Coloproctology', dir_phle:'Phlebology', dir_endo:'Endoscopy',
+    svc1_title:'Elective surgery', svc1_i1:'Abdominal hernias', svc1_i2:'Abdominoplasty', svc1_i3:'Rectus diastasis', svc1_i4:'Gallstone disease', svc1_i5:'Tumor removal',
+    svc2_title:'Varicose veins', svc2_i1:'EVLA', svc2_i2:'Miniphlebectomy', svc2_i3:'Sclerotherapy', svc2_i4:'Trophic ulcers', svc2_i5:'Thrombophlebitis',
+    svc3_title:'Coloproctology', svc3_i1:'Hemorrhoids', svc3_i2:'Anal fissures', svc3_i3:'Rectal fistulas', svc3_i4:'Paraproctitis', svc3_i5:'Laser treatment',
+    svc4_title:'Diagnostics', svc4_i1:'Gastroscopy', svc4_i2:'Colonoscopy', svc4_i3:'Biopsy', svc4_i4:'Polypectomy',
+    adv_tag:'Advantages', adv_title:'Why patients choose me', adv_sub:'Modern technology, individual approach and full support.',
+    adv_c1t:'Laser technologies', adv_c1d:'State-of-the-art equipment for precise and gentle treatment',
+    adv_c2t:'Outpatient care', adv_c2d:'Most procedures without hospitalisation — home the same day',
+    adv_c3t:'Min. trauma', adv_c3d:'Minimal impact on surrounding tissue',
+    adv_c4t:'Fast recovery', adv_c4d:'FastTrack protocol cuts rehabilitation time in half',
+    adv_c5t:'Individual plan', adv_c5d:'Personalised treatment programme for every patient',
+    adv_c6t:'Full support', adv_c6d:'Monitoring at every stage until complete recovery',
+    steps_tag:'How it works', steps_title:'Just 4 steps', steps_sub:'From first contact to full recovery.',
+    step1t:'Consultation', step1d:'Initial examination, history taking and problem assessment',
+    step2t:'Diagnostics', step2d:'Required tests and laboratory investigations',
+    step3t:'Treatment plan', step3d:'Personalised programme tailored to your needs',
+    step4t:'Surgery & care', step4d:'Procedure and follow-up support until recovery',
+    rev_tag:'Reviews', rev_title:'What patients say', rev_sub:'Real treatment experiences with Denis Kuzmenko.',
+    rev1_text:'The surgery went quickly and without complications. I was back to my usual routine within days. Very satisfied with the result.',
+    rev1_name:'Andrey M.', rev1_date:'March 2024',
+    rev2_text:'I kept putting off seeing a doctor, but Denis Sergeyevich explained everything clearly. Treatment was outpatient — no hospitalisation needed.',
+    rev2_name:'Elena K.', rev2_date:'January 2025',
+    rev3_text:'Professional approach, modern methods. After laser treatment, recovery took minimal time. Highly recommended.',
+    rev3_name:'Viktor S.', rev3_date:'February 2026',
+    form_tag:'Booking', form_title:'Book a consultation', form_sub:'Don\'t delay solving your problem.',
+    field_name:'Name *', field_phone:'Phone *', field_dir:'Direction', field_comment:'Comment',
+    ph_name:'Your name', ph_comment:'Briefly describe your issue...',
+    popup_tag:'Booking', popup_title:'Book an appointment', popup_sub:'We will contact you shortly.',
+    btn_submit:'Submit request',
+    thanks_title:'Thank you!', thanks_sub:'We will contact you shortly.',
+    err_required:'Please fill in your name and phone number.',
+    err_send:'Failed to send your request. Please try calling us directly.',
+    faq_title:'Frequently asked questions',
+    loc_tag:'Where to find the doctor', loc_title:'Appointments in Chișinău, Moldova',
+    loc_sub:'Denis Kuzmenko sees patients in Chișinău at Forum Clinic — a modern multidisciplinary medical centre. Elective surgery, endoscopic diagnostics, varicose vein treatment and coloproctological procedures are all available on both an outpatient and inpatient basis.',
+    loc_addr_label:'Address', loc_clinic_label:'Clinic', loc_services_label:'Available services',
+    faq1q:'Can surgery be avoided?', faq1a:'If an effective conservative method exists, it will be proposed first. Surgery is only performed based on genuine indications.',
+    faq2q:'How long does recovery take?', faq2a:'It depends on the procedure, but the FastTrack protocol significantly shortens rehabilitation time.',
+    faq3q:'Is hospitalisation required?', faq3a:'Many procedures are performed on an outpatient basis — you come in, receive treatment, and go home the same day.',
+    faq4q:'What methods are used?', faq4a:'Laser technologies, endoscopic and minimally invasive interventions in line with international evidence-based medicine standards.',
+    footer_creds:'Surgeon Category I\nColoproctologist Category I\nEndoscopist',
+    footer_cta_q:'Ready for a consultation?',
+    footer_copy:'© 2026 Denis Sergeyevich Kuzmenko. All rights reserved.'
+  }
+};
+
+let currentLang = 'ru';
+
+function setLang(lang) {
+  currentLang = lang;
+  document.getElementById('btn-ru').classList.toggle('active', lang === 'ru');
+  document.getElementById('btn-ua').classList.toggle('active', lang === 'ua');
+  document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+  document.documentElement.lang = lang === 'ua' ? 'uk' : lang === 'en' ? 'en' : 'ru';
+
+  const dict = T[lang];
+
+  // Text content
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (dict[key] !== undefined) {
+      if (key === 'hero_tagline' || key === 'footer_creds') {
+        el.innerHTML = dict[key].replace(/\n/g,'<br>');
+      } else {
+        el.textContent = dict[key];
+      }
+    }
+  });
+
+  // Placeholders
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    const key = el.getAttribute('data-i18n-placeholder');
+    if (dict[key] !== undefined) el.placeholder = dict[key];
+  });
+
+  // Store preference
+  try { localStorage.setItem('lang', lang); } catch(e){}
+}
+
+// Init on load
+(function(){
+  let saved = 'ru';
+  try { saved = localStorage.getItem('lang') || 'ru'; } catch(e){}
+  if (!T[saved]) saved = 'ru';
+  setLang(saved);
+})();
+
+/* ── PARTICLES — glowing dots, no lines ── */
+(function(){
+  const canvas = document.getElementById('particle-canvas');
+  const ctx    = canvas.getContext('2d');
+
+  // Site palette: cyan · violet · purple
+  const PALETTE = [
+    { r:59,  g:201, b:255 },  // #3BC9FF
+    { r:123, g:97,  b:255 },  // #7B61FF
+    { r:192, g:132, b:252 },  // #C084FC
+  ];
+
+  const N = 130;       // number of dots
+  let W, H, dots = [];
+
+  function rand(a, b){ return a + (b - a) * Math.random(); }
+
+  function resize(){
+    const dpr = window.devicePixelRatio || 1;
+    W = window.innerWidth;
+    H = Math.max(document.body.scrollHeight, window.innerHeight);
+    canvas.width  = W * dpr;
+    canvas.height = H * dpr;
+    canvas.style.width  = W + 'px';
+    canvas.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function create(){
+    dots = [];
+    for(let i = 0; i < N; i++){
+      const col = PALETTE[Math.floor(Math.random() * PALETTE.length)];
+      dots.push({
+        x  : rand(0, W),
+        y  : rand(0, H),
+        vx : rand(-0.12, 0.12),
+        vy : rand(-0.12, 0.12),
+        // core radius: keep it small but visible on white background
+        r  : rand(0.9, 2.4),
+        // glow halo radius multiplier
+        halo : rand(7, 16),
+        col,
+        // independent twinkle phase & speed
+        phase : rand(0, Math.PI * 2),
+        speed : rand(0.006, 0.018),
+        // base opacity — higher so dots show on white
+        baseAlpha : rand(0.5, 1.0),
+      });
+    }
+  }
+
+  function draw(){
+    ctx.clearRect(0, 0, W, H);
+
+    dots.forEach(d => {
+      // move
+      d.x += d.vx;
+      d.y += d.vy;
+      if(d.x < -10) d.x = W + 10;
+      if(d.x > W+10) d.x = -10;
+      if(d.y < -10) d.y = H + 10;
+      if(d.y > H+10) d.y = -10;
+
+      // twinkle: smoothly oscillate opacity
+      d.phase += d.speed;
+      const twinkle = 0.5 + 0.5 * Math.sin(d.phase);   // 0 → 1
+      const alpha   = d.baseAlpha * (0.4 + 0.6 * twinkle);
+
+      const {r, g, b} = d.col;
+
+      // ── soft outer glow (large, very transparent) ──
+      const haloR = d.r * d.halo;
+      const grd = ctx.createRadialGradient(d.x, d.y, 0, d.x, d.y, haloR);
+      grd.addColorStop(0,   `rgba(${r},${g},${b},${(alpha * 0.28).toFixed(3)})`);
+      grd.addColorStop(0.4, `rgba(${r},${g},${b},${(alpha * 0.10).toFixed(3)})`);
+      grd.addColorStop(1,   `rgba(${r},${g},${b},0)`);
+      ctx.beginPath();
+      ctx.arc(d.x, d.y, haloR, 0, Math.PI * 2);
+      ctx.fillStyle = grd;
+      ctx.fill();
+
+      // ── tight inner glow ──
+      const innerR = d.r * 3;
+      const inner  = ctx.createRadialGradient(d.x, d.y, 0, d.x, d.y, innerR);
+      inner.addColorStop(0,   `rgba(${r},${g},${b},${(alpha * 0.9).toFixed(3)})`);
+      inner.addColorStop(1,   `rgba(${r},${g},${b},0)`);
+      ctx.beginPath();
+      ctx.arc(d.x, d.y, innerR, 0, Math.PI * 2);
+      ctx.fillStyle = inner;
+      ctx.fill();
+
+      // ── solid core dot ──
+      ctx.beginPath();
+      ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${r},${g},${b},${Math.min(alpha * 1.1, 1).toFixed(3)})`;
+      ctx.fill();
+    });
+
+    requestAnimationFrame(draw);
+  }
+
+  window.addEventListener('resize', () => { resize(); create(); });
+  window.addEventListener('load',   () => { resize(); create(); });
+  resize(); create(); draw();
+})();
+
+/* ── ORBS — slow drifting light blobs ── */
+(function(){
+  const canvas = document.getElementById('orb-canvas');
+  const ctx    = canvas.getContext('2d');
+  const ORBS = [
+    { r:59,  g:201, b:255, size:0.38, speed:0.00012 },
+    { r:123, g:97,  b:255, size:0.30, speed:0.00009 },
+    { r:192, g:132, b:252, size:0.26, speed:0.00014 },
+    { r:59,  g:130, b:246, size:0.22, speed:0.00011 },
+    { r:99,  g:102, b:241, size:0.20, speed:0.00010 },
+  ];
+  let W, H, orbs = [];
+  function resize(){
+    const dpr = window.devicePixelRatio || 1;
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function create(){
+    orbs = ORBS.map((cfg, i) => ({
+      ...cfg,
+      t      : Math.random() * Math.PI * 2,
+      ax     : 0.28 + Math.random() * 0.20,
+      ay     : 0.28 + Math.random() * 0.20,
+      cx     : 0.2  + Math.random() * 0.6,
+      cy     : 0.2  + Math.random() * 0.6,
+      freqX  : 0.7  + i * 0.13,
+      freqY  : 0.5  + i * 0.17,
+      alpha  : 0.0,
+      targetAlpha : 0.055 + Math.random() * 0.055,
+      alphaSpeed  : 0.0004 + Math.random() * 0.0004,
+    }));
+  }
+  function draw(){
+    ctx.clearRect(0, 0, W, H);
+    orbs.forEach(o => {
+      o.t += o.speed;
+      const x = (o.cx + Math.sin(o.t * o.freqX) * o.ax) * W;
+      const y = (o.cy + Math.cos(o.t * o.freqY) * o.ay) * H;
+      o.alpha += (o.targetAlpha - o.alpha) * o.alphaSpeed * 60;
+      if (Math.abs(o.alpha - o.targetAlpha) < 0.002)
+        o.targetAlpha = 0.03 + Math.random() * 0.07;
+      const radius = Math.min(W, H) * o.size;
+      const {r, g, b} = o;
+      const grd = ctx.createRadialGradient(x, y, 0, x, y, radius);
+      grd.addColorStop(0,    `rgba(${r},${g},${b},${o.alpha.toFixed(4)})`);
+      grd.addColorStop(0.45, `rgba(${r},${g},${b},${(o.alpha * 0.35).toFixed(4)})`);
+      grd.addColorStop(1,    `rgba(${r},${g},${b},0)`);
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fillStyle = grd;
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize', () => { resize(); create(); });
+  resize(); create(); draw();
+})();
+
+/* ── TELEGRAM SUBMIT ── */
+// Адрес вашей серверной функции (Cloudflare Worker / Vercel и т.п.),
+// которая принимает POST {name, phone, email, direction, message, source}
+// и отправляет сообщение в Telegram-бота.
+const TELEGRAM_ENDPOINT = 'https://lingering-hall-3f74.okx-account.workers.dev/';
+
+async function sendLead(data, source){
+  const res = await fetch(TELEGRAM_ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...data, source, lang: currentLang })
+  });
+  if(!res.ok) throw new Error('Network error');
+  const json = await res.json();
+  if(!json.ok) throw new Error(json.error || 'Send error');
+}
+
+/* ── POPUP ── */
+function openPopup(){document.getElementById('popup').classList.add('active');document.body.style.overflow='hidden';}
+function closePopup(){document.getElementById('popup').classList.remove('active');document.body.style.overflow='';}
+document.getElementById('popup').addEventListener('click',function(e){if(e.target===this)closePopup();});
+
+async function submitPopup(){
+  const errEl = document.getElementById('p-form-error');
+  const btn = document.getElementById('p-submit-btn');
+  errEl.style.display = 'none';
+
+  const data = {
+    name: document.getElementById('p-name').value.trim(),
+    phone: document.getElementById('p-phone').value.trim(),
+    email: document.getElementById('p-email').value.trim(),
+    direction: document.getElementById('p-dir').value,
+    message: document.getElementById('p-msg').value.trim(),
+  };
+
+  if(!data.name || !data.phone){
+    errEl.textContent = T[currentLang].err_required;
+    errEl.style.display = 'block';
+    return;
+  }
+
+  btn.disabled = true;
+  try{
+    await sendLead(data, 'Popup');
+    document.getElementById('popup-form-wrap').style.display='none';
+    document.getElementById('popup-success').style.display='block';
+    setTimeout(()=>{
+      closePopup();
+      document.getElementById('popup-form-wrap').style.display='block';
+      document.getElementById('popup-success').style.display='none';
+      document.getElementById('p-name').value='';
+      document.getElementById('p-phone').value='';
+      document.getElementById('p-email').value='';
+      document.getElementById('p-msg').value='';
+    },3000);
+  }catch(e){
+    errEl.textContent = T[currentLang].err_send;
+    errEl.style.display = 'block';
+  }finally{
+    btn.disabled = false;
+  }
+}
+
+/* ── MAIN FORM ── */
+async function submitMainForm(){
+  const errEl = document.getElementById('m-form-error');
+  const btn = document.getElementById('m-submit-btn');
+  errEl.style.display = 'none';
+
+  const data = {
+    name: document.getElementById('m-name').value.trim(),
+    phone: document.getElementById('m-phone').value.trim(),
+    email: document.getElementById('m-email').value.trim(),
+    direction: document.getElementById('m-dir').value,
+    message: document.getElementById('m-msg').value.trim(),
+  };
+
+  if(!data.name || !data.phone){
+    errEl.textContent = T[currentLang].err_required;
+    errEl.style.display = 'block';
+    return;
+  }
+
+  btn.disabled = true;
+  try{
+    await sendLead(data, 'Main form');
+    document.getElementById('main-form-wrap').style.display='none';
+    document.getElementById('main-form-success').style.display='block';
+  }catch(e){
+    errEl.textContent = T[currentLang].err_send;
+    errEl.style.display = 'block';
+  }finally{
+    btn.disabled = false;
+  }
+}
+
+/* ── FAQ ── */
+function toggleFaq(el){const item=el.closest('.faq-item');const isOpen=item.classList.contains('open');document.querySelectorAll('.faq-item.open').forEach(i=>i.classList.remove('open'));if(!isOpen)item.classList.add('open');}
+
+/* ── HAMBURGER ── */
+function toggleDrawer(){const btn=document.getElementById('hamburger');const drawer=document.getElementById('nav-drawer');const isOpen=drawer.classList.contains('open');if(isOpen){closeDrawer();}else{btn.classList.add('open');drawer.classList.add('open');document.body.style.overflow='hidden';}}
+function closeDrawer(){document.getElementById('hamburger').classList.remove('open');document.getElementById('nav-drawer').classList.remove('open');document.body.style.overflow='';}
+document.addEventListener('click',function(e){const drawer=document.getElementById('nav-drawer');const btn=document.getElementById('hamburger');if(drawer.classList.contains('open')&&!drawer.contains(e.target)&&!btn.contains(e.target)){closeDrawer();}});
+
+/* ── REVEAL ── */
+const observer=new IntersectionObserver((entries)=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target);}});},{threshold:0.1});
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+</script>
+</body>
+</html>
